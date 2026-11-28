@@ -64,8 +64,9 @@ class RenderServiceCompilerPass implements CompilerPassInterface
             }
 
             $classToService[$class] = $id;
+            $hasTag = $definition->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG);
 
-            if (!$definition->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG)) {
+            if (!$hasTag) {
                 $definition->addTag(RenderServiceExtension::TWIG_RUNTIME_TAG);
             }
 

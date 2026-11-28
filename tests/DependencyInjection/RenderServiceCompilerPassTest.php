@@ -63,17 +63,19 @@ class RenderServiceCompilerPassTest extends TestCase
 
         $this->assertSame([], $this->getRegistered($container, 'setFunctions'));
         $this->assertSame([], $this->getRegistered($container, 'setFilters'));
-        $this->assertFalse($container->getDefinition(CountService::class)->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG));
+        $hasTag = $container->getDefinition(CountService::class)->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG);
+        $this->assertFalse($hasTag);
     }
 
-    public function testManuallyTaggedServiceIsRegisteredAsTwigRuntime(): void
+    public function testTaggedServiceBecomesTwigRuntime(): void
     {
         $container = $this->createContainer();
         $this->addTaggedService($container, 'custom.count_service', CountService::class);
 
         (new RenderServiceCompilerPass)->process($container);
+        $hasTag = $container->getDefinition('custom.count_service')->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG);
 
-        $this->assertTrue($container->getDefinition('custom.count_service')->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG));
+        $this->assertTrue($hasTag);
 
         $functions = $this->getRegistered($container, 'setFunctions');
         $this->assertSame(['math_sum', 'math_min'], array_column($functions, 'name'));
@@ -81,7 +83,7 @@ class RenderServiceCompilerPassTest extends TestCase
         $this->assertSame([CountService::class, CountService::class], array_column($functions, 'class'));
     }
 
-    public function testSameClassInTwoServicesThrowsException(): void
+    public function testSameClassInTwoServicesThrows(): void
     {
         $container = $this->createContainer();
         $this->addTaggedService($container, 'count_service_one', CountService::class);
@@ -92,7 +94,7 @@ class RenderServiceCompilerPassTest extends TestCase
         (new RenderServiceCompilerPass)->process($container);
     }
 
-    public function testFunctionAndFilterOnOneMethodThrowsException(): void
+    public function testFunctionAndFilterOnMethodThrow(): void
     {
         $container = $this->createContainer();
         $this->addTaggedService($container, BothAttributesService::class);
@@ -124,7 +126,8 @@ class RenderServiceCompilerPassTest extends TestCase
      */
     private function getRegistered(ContainerBuilder $container, string $method): array
     {
-        foreach ($container->getDefinition(TwigExtensionContainer::class)->getMethodCalls() as [$name, $arguments]) {
+        $definition = $container->getDefinition(TwigExtensionContainer::class);
+        foreach ($definition->getMethodCalls() as [$name, $arguments]) {
             if ($name === $method) {
                 /** @var array<array{name: string, service: string, class: string, method: string, options: array}> $items */
                 $items = $arguments[0];
@@ -132,7 +135,8 @@ class RenderServiceCompilerPassTest extends TestCase
                 return $items;
             }
         }
+        $message = sprintf('Method call "%s" not found.', $method);
 
-        $this->fail(sprintf('Method call "%s" not found.', $method));
+        $this->fail($message);
     }
 }

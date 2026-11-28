@@ -70,8 +70,10 @@ abstract class BaseAsAttributeTwigExtension extends TestCase
         $container->compile();
 
         foreach ([SimpleMethodService::class, CountService::class] as $id) {
-            $this->assertTrue($container->getDefinition($id)->hasTag(RenderServiceExtension::TAG));
-            $this->assertTrue($container->getDefinition($id)->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG));
+            $hasTag = $container->getDefinition($id)->hasTag(RenderServiceExtension::TAG);
+            $this->assertTrue($hasTag);
+            $hasTag = $container->getDefinition($id)->hasTag(RenderServiceExtension::TWIG_RUNTIME_TAG);
+            $this->assertTrue($hasTag);
         }
 
         return $container;

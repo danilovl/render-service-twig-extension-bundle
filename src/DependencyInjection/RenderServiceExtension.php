@@ -55,7 +55,8 @@ class RenderServiceExtension extends Extension
     private static function tagDefinition(ChildDefinition $definition): void
     {
         foreach ([self::TAG, self::TWIG_RUNTIME_TAG] as $tag) {
-            if (!$definition->hasTag($tag)) {
+            $hasTag = $definition->hasTag($tag);
+            if (!$hasTag) {
                 $definition->addTag($tag);
             }
         }
