@@ -124,6 +124,7 @@ class RenderServiceCompilerPass implements CompilerPassInterface
 
         if ($useMethodName) {
             $methodSuffix = $method;
+
             if ($configuration['to_snake_case']) {
                 $methodSuffix = FormatNameHelper::camelCaseToSnakeCase($methodSuffix);
             }

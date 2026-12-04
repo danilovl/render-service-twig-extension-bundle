@@ -88,7 +88,7 @@ abstract class BaseAsAttributeTwigExtension extends TestCase
         $this->twig->addExtension($renderServiceExtension);
 
         $created = [];
-        $runtimeLoader = new FactoryRuntimeLoader([
+        $factories = [
             SimpleMethodService::class => static function () use ($container, &$created): object {
                 $created[] = SimpleMethodService::class;
 
@@ -99,7 +99,8 @@ abstract class BaseAsAttributeTwigExtension extends TestCase
 
                 return $container->get(CountService::class);
             }
-        ]);
+        ];
+        $runtimeLoader = new FactoryRuntimeLoader($factories);
 
         $this->twig->addRuntimeLoader($runtimeLoader);
 

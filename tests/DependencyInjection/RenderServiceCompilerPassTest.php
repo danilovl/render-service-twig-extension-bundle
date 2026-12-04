@@ -23,12 +23,13 @@ class RenderServiceCompilerPassTest extends TestCase
     public function testPartialOptionsDoNotTriggerWarning(): void
     {
         $container = $this->createContainer();
-        $container->setParameter('danilovl_render_service.configuration', [
+        $configuration = [
             'prefix' => null,
             'to_snake_case' => true,
             'filterOptions' => ['is_safe' => ['html']],
             'functionOptions' => ['is_safe_callback' => ['callback']]
-        ]);
+        ];
+        $container->setParameter('danilovl_render_service.configuration', $configuration);
         $this->addTaggedService($container, SimpleMethodService::class);
 
         set_error_handler(static function (int $severity, string $message): never {
